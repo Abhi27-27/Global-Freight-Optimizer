@@ -139,26 +139,46 @@ public:
 };
 
 // --- CSV Parsing ---
+
+// Strips trailing '\r' (from Windows-style CRLF line endings) and any
+// surrounding whitespace from a field. Without this, files saved with
+// \r\n endings leave a stray '\r' on the last field of every line,
+// which silently breaks string comparisons/lookups (e.g. hub IDs).
+string trim(const string& s) {
+    size_t start = s.find_first_not_of(" \t\r\n");
+    if (start == string::npos) return "";
+    size_t end = s.find_last_not_of(" \t\r\n");
+    return s.substr(start, end - start + 1);
+}
+
 void loadData(FreightOptimizer& network) {
     ifstream hubFile("hubs.csv");
+    if (!hubFile.is_open()) {
+        cout << "Warning: could not open hubs.csv\n";
+    }
     string line, id, name, type;
     while (getline(hubFile, line)) {
+        if (trim(line).empty()) continue; // skip blank lines
         stringstream ss(line);
         getline(ss, id, ',');
         getline(ss, name, ',');
         getline(ss, type, ',');
-        network.addHub(id, name, type);
+        network.addHub(trim(id), trim(name), trim(type));
     }
 
     ifstream routeFile("routes.csv");
+    if (!routeFile.is_open()) {
+        cout << "Warning: could not open routes.csv\n";
+    }
     string src, dest, costStr, timeStr;
     while (getline(routeFile, line)) {
+        if (trim(line).empty()) continue; // skip blank lines
         stringstream ss(line);
         getline(ss, src, ',');
         getline(ss, dest, ',');
         getline(ss, costStr, ',');
         getline(ss, timeStr, ',');
-        network.addRoute(src, dest, stod(costStr), stod(timeStr));
+        network.addRoute(trim(src), trim(dest), stod(trim(costStr)), stod(trim(timeStr)));
     }
     cout << "System initialized. Data loaded successfully.\n";
 }
