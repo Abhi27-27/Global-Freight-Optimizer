@@ -10,7 +10,6 @@
 
 using namespace std;
 
-// --- Data Structures ---
 struct Edge {
     string dest_id;
     double cost;
@@ -23,13 +22,12 @@ struct Hub {
     string type;
 };
 
-// --- Graph Engine ---
 class FreightOptimizer {
 private:
     unordered_map<string, Hub> hubs;
     unordered_map<string, vector<Edge>> adjList;
 
-    // Helper to print the reconstructed path
+    
     void printPath(const string& start, const string& end, unordered_map<string, string>& parent) {
         if (parent.find(end) == parent.end() && start != end) {
             cout << "No valid route found between these hubs.\n";
@@ -60,7 +58,7 @@ public:
         }
     }
 
-    // 1. BFS for Fewest Transfers
+    
     void findFewestTransfers(string start, string end) {
         if (hubs.find(start) == hubs.end() || hubs.find(end) == hubs.end()) {
             cout << "Invalid Hub IDs.\n"; return;
@@ -92,17 +90,17 @@ public:
         printPath(start, end, parent);
     }
 
-    // 2. Dijkstra for Cost or Time
+    
     void findOptimalRoute(string start, string end, bool optimizeTime) {
         if (hubs.find(start) == hubs.end() || hubs.find(end) == hubs.end()) {
             cout << "Invalid Hub IDs.\n"; return;
         }
 
         unordered_map<string, double> minWeight;
-        for (const auto& pair : hubs) minWeight[pair.first] = 1e9; // Initialize to infinity
+        for (const auto& pair : hubs) minWeight[pair.first] = 1e9; 
         unordered_map<string, string> parent;
         
-        // priority_queue stores {current_weight_sum, current_node_id}
+        
         priority_queue<pair<double, string>, vector<pair<double, string>>, greater<pair<double, string>>> pq;
 
         minWeight[start] = 0;
@@ -138,12 +136,6 @@ public:
     }
 };
 
-// --- CSV Parsing ---
-
-// Strips trailing '\r' (from Windows-style CRLF line endings) and any
-// surrounding whitespace from a field. Without this, files saved with
-// \r\n endings leave a stray '\r' on the last field of every line,
-// which silently breaks string comparisons/lookups (e.g. hub IDs).
 string trim(const string& s) {
     size_t start = s.find_first_not_of(" \t\r\n");
     if (start == string::npos) return "";
@@ -158,7 +150,7 @@ void loadData(FreightOptimizer& network) {
     }
     string line, id, name, type;
     while (getline(hubFile, line)) {
-        if (trim(line).empty()) continue; // skip blank lines
+        if (trim(line).empty()) continue; 
         stringstream ss(line);
         getline(ss, id, ',');
         getline(ss, name, ',');
@@ -172,7 +164,7 @@ void loadData(FreightOptimizer& network) {
     }
     string src, dest, costStr, timeStr;
     while (getline(routeFile, line)) {
-        if (trim(line).empty()) continue; // skip blank lines
+        if (trim(line).empty()) continue; 
         stringstream ss(line);
         getline(ss, src, ',');
         getline(ss, dest, ',');
@@ -183,7 +175,6 @@ void loadData(FreightOptimizer& network) {
     cout << "System initialized. Data loaded successfully.\n";
 }
 
-// --- Main Execution & CLI ---
 int main() {
     FreightOptimizer network;
     loadData(network);
@@ -210,8 +201,8 @@ int main() {
             cout << "Enter Destination Hub ID: "; cin >> end;
 
             if (choice == 2) network.findFewestTransfers(start, end);
-            else if (choice == 3) network.findOptimalRoute(start, end, false); // False = Optimize Cost
-            else if (choice == 4) network.findOptimalRoute(start, end, true);  // True = Optimize Time
+            else if (choice == 3) network.findOptimalRoute(start, end, false); 
+            else if (choice == 4) network.findOptimalRoute(start, end, true);  
         } else if (choice == 5) {
             cout << "Shutting down system...\n";
             break;
